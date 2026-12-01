@@ -150,6 +150,7 @@ Rows that share a reason name it in italics:
 | `96-cmd-employment` | SOS-34 | `view/sett/ui/room/UIPanelWorkTools.java`, `UIRoomTable.java` | `cmd.Employment.equipTargetInc`, `equipTargetInput` | *Command*: `Target.set` runs in a constructor and loader; the `GAllocator` gets a view | SOS-34 |
 | `96-cmd-employment` | SOS-88 | `util/gui/slider/GSliderInt.java` | none (a guard) | A held button's `inc(0)` sent the old value and undid the click | SOS-88 |
 | `96-cmd-employment` | co-op | `view/sett/ui/room/ModuleEmployment.java` | `cmd.Employment.workersShown` | *Setting*: the worker inputs' getters, and the +/-1, 5 and 25 buttons count from the value shown | Stonefletcher co-op fork |
+| `96-cmd-employment` | co-op | `view/sett/ui/room/ModuleEmployment.java`, `priority/Row.java`, `priority/Table.java` | `cmd.Employment.priorityInput`, `priorityInc`, `priorityShown`, `groupPriorityShown` | *Setting*: the master priority's `GTarget`s and arrows and the group priority arrows count from the value shown, so quick clicks add up; the cards and column arrows read the shown priority | Stonefletcher co-op fork |
 | `96-cmd-laws` | SOS-34 | `settlement/stats/law/Curfew.java` | `cmd.Laws.curfew` | *Command*: the curfew setter | SOS-34 |
 | `96-cmd-laws` | SOS-34 | `settlement/stats/law/StatCrime.java` | `cmd.Laws.punishmentSet` | *Command*: the punishment setter | SOS-34 |
 | `96-cmd-laws` | SOS-34 | `settlement/stats/colls/StatsHome.java` | `cmd.Laws.homeTarget` | *Command*: furniture targets | SOS-34 |

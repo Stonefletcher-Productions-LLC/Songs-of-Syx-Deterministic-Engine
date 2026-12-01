@@ -1,0 +1,51 @@
+techfind FRUIt1
+tech 35 2
+wait 3
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT plus
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT plus
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT plus
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT minus
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT full
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipcat 0 -1
+wait 4
+empequipnote 0
+2: empequipnote 0
+empequipui 0 FARM_FRUIT zero
+wait 4
+empequipnote 0
+2: empequipnote 0
+empprionote FARM_GRAIN 0
+2: empprionote FARM_GRAIN 0
+empprioclicks FARM_GRAIN 1 3 raw
+wait 4
+empprionote FARM_GRAIN 0
+2: empprionote FARM_GRAIN 0
+empprioclicks FARM_GRAIN 1 3
+wait 4
+empprionote FARM_GRAIN 0
+2: empprionote FARM_GRAIN 0
+empgroupclicks FARM_GRAIN 0 1 2 raw
+wait 4
+empprionote FARM_GRAIN 0
+2: empprionote FARM_GRAIN 0
+empgroupclicks FARM_GRAIN 0 -1 2
+wait 4
+empprionote FARM_GRAIN 0
+2: empprionote FARM_GRAIN 0

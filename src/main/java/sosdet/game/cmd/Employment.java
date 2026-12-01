@@ -109,27 +109,86 @@ public final class Employment {
     private Employment() {
     }
 
-    /** Hook in {@code RoomEmployment$Priority.set}: a workplace's master priority (room panel, priority table). */
+    /**
+     * Hook in {@code RoomEmployment$Priority.set}: a workplace's master priority (room panel, priority table). A setting
+     * (commands.md, Settings): its +/- buttons count from the value they show ({@link #priorityInput}, {@link #priorityInc}).
+     */
     public static boolean priority(RoomEmployment e, int value) {
         if (!Commands.capturing()) {
             return false;
         }
-        Commands.capture(employment(new CmdWriter(PRIORITY), e).i(value));
+        Commands.setting(priorityTarget(e), CLAMP.i(value, e.priority.min(), e.priority.max()), e.priority.get());
         return true;
     }
 
-    /** Hook at the priority screen's calls of {@code priorities.set}: a work group's priority in one workplace. */
+    /** A workplace's master priority as its inputs show it ({@link Commands#shown}). */
+    public static int priorityShown(RoomEmployment e, int actual) {
+        return Commands.nonePending() ? actual : Commands.shown(priorityTarget(e), actual);
+    }
+
+    /** Hook at the priority table's master priority arrows ({@code Priority.inc}): counts from the value shown. */
+    public static boolean priorityInc(RoomEmployment e, int by) {
+        RoomEmployment.Priority p = e.priority;
+        return priority(e, CLAMP.i(priorityShown(e, p.get()) + by, p.min(), p.max()));
+    }
+
+    /**
+     * What the master priority's {@code GTarget} inputs (room panel, priority screen row) edit instead of the priority
+     * itself: it shows this PC's pending value, so its +/-1 and +/-5 count from what the player sees.
+     */
+    public static INTE priorityInput(RoomEmployment e) {
+        RoomEmployment.Priority p = e.priority;
+        return new INTE() {
+
+            @Override
+            public int get() {
+                return priorityShown(e, p.get());
+            }
+
+            @Override
+            public int min() {
+                return p.min();
+            }
+
+            @Override
+            public int max() {
+                return p.max();
+            }
+
+            @Override
+            public void set(int value) {
+                p.set(value); // the hook in Priority.set makes it a command
+            }
+        };
+    }
+
+    private static CmdWriter priorityTarget(RoomEmployment e) {
+        return employment(new CmdWriter(PRIORITY), e);
+    }
+
+    /** Hook at the priority screen's calls of {@code priorities.set}: a work group's priority in one workplace. A setting. */
     public static boolean groupPriority(RoomEmployment e, WGROUP g, int value) {
         if (!Commands.capturing()) {
             return false;
         }
-        Commands.capture(employment(new CmdWriter(GROUP_PRIORITY), e).i(g.index()).i(value));
+        Commands.setting(groupPriorityTarget(e, g), CLAMP.i(value, e.priorities.min(g), e.priorities.max(g)),
+                e.priorities.get(g));
         return true;
     }
 
-    /** Hook at the priority screen's calls of {@code priorities.inc}: the value {@code INT_OE.inc} would set. */
+    /** Hook at the priority screen's calls of {@code priorities.inc}: the value {@code INT_OE.inc} would set, from the shown one. */
     public static boolean groupPriorityInc(RoomEmployment e, WGROUP g, int by) {
-        return groupPriority(e, g, CLAMP.i(e.priorities.get(g) + by, e.priorities.min(g), e.priorities.max(g)));
+        return groupPriority(e, g, CLAMP.i(groupPriorityShown(e, g, e.priorities.get(g)) + by, e.priorities.min(g),
+                e.priorities.max(g)));
+    }
+
+    /** A work group's priority in one workplace as the priority screen shows it ({@link Commands#shown}). */
+    public static int groupPriorityShown(RoomEmployment e, WGROUP g, int actual) {
+        return Commands.nonePending() ? actual : Commands.shown(groupPriorityTarget(e, g), actual);
+    }
+
+    private static CmdWriter groupPriorityTarget(RoomEmployment e, WGROUP g) {
+        return employment(new CmdWriter(GROUP_PRIORITY), e).i(g.index());
     }
 
     /** Hook in {@code RoomEmployments.setTargets}: the priority screen recomputes the city's work targets. */
@@ -196,7 +255,16 @@ public final class Employment {
     /** Hook at the equipment screen's calls of {@code Target.inc}: the value {@code INTE.inc} would set. */
     public static boolean equipTargetInc(RoomEquip equip, RoomEmploymentSimple e, int by) {
         RoomEquip.Target t = equip.target(e);
-        return equipTarget(equip, e, CLAMP.i(equipTargetShown(equip, e, t.get()) + by, t.min(), t.max()));
+        return equipTarget(equip, e, CLAMP.i(equipTargetRead(equip, e, t) + by, t.min(), t.max()));
+    }
+
+    /**
+     * The tools per worker an equipment input reads: the shown value capped at the level the city's technology allows,
+     * as {@code Target.get} caps the stored one. Without the technology that level is 0 and every input reads 0 whatever
+     * is stored (vanilla: the tooltip's "Current Available Max Level").
+     */
+    private static int equipTargetRead(RoomEquip equip, RoomEmploymentSimple e, RoomEquip.Target t) {
+        return CLAMP.i(equipTargetShown(equip, e, t.get()), 0, t.availableMax());
     }
 
     /** The equipment screens' tools per worker as they show it ({@link Commands#shown}). */
@@ -218,7 +286,7 @@ public final class Employment {
 
             @Override
             public int get() {
-                return equipTargetShown(equip, e, t.get());
+                return equipTargetRead(equip, e, t);
             }
 
             @Override
