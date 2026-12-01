@@ -207,7 +207,10 @@ public final class GameCity {
     }
 
     private int entityBlocks() {
-        return (lastEntity() + ENTITY_BLOCK) / ENTITY_BLOCK;
+        // Hotfix (live co-op, 2026-11-30): people and animals are left out of the city section until the per-PC bytes
+        // in a person's save are found; a large city desynced here at step 270 while the entities section, which
+        // compares every person's simulated state, stayed equal. Was (lastEntity() + ENTITY_BLOCK) / ENTITY_BLOCK.
+        return 0;
     }
 
     private static int lastEntity() {
