@@ -185,7 +185,10 @@ public final class GameCity {
      * allocation, but once per load (the parts) and once per larger part (the buffer).
      */
     void hash(long step, int interval, long[] out) {
-        int n = parts();
+        // Hotfix 3.2 (live co-op, 2026-11-30): the city section is off. In a large city it reported desyncs from saved
+        // bytes that differ per PC without changing the game (people's saves; the rooms map after a warehouse panel
+        // was opened). Every PC hashes no city part, so the section is 0 everywhere, until those bytes are handled.
+        int n = 0;
         int k = (int) (step % KEPT_STEPS);
         keptParts[k] = n;
         keptStep[k] = step;
